@@ -309,5 +309,6 @@ Refer to [AI_USAGE.md](AI_USAGE.md) for the AI prompts, development assistance a
 
 ## Repository
 
-**GitHub Repository:** Add your GitHub repository URL here.
+**GitHub Repository: https://github.com/soumyams1219/task-manager-fsd-fde
+
 
