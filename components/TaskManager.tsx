@@ -1,22 +1,18 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import TaskFilter from "@/components/TaskFilter";
 import TaskForm from "@/components/TaskForm";
 import TaskList from "@/components/TaskList";
 import TaskStats from "@/components/TaskStats";
-import {
-  getServerTasksSnapshot,
-  getTasksSnapshot,
-  subscribeToTasks,
-  updateStoredTasks,
-} from "@/lib/task-storage";
+import { getTasksSnapshot, saveTasks } from "@/lib/task-storage";
 import type {
   Task,
   TaskFilterStatus,
   TaskFormData,
   TaskPriority,
   TaskSortOption,
+  TaskStatus,
 } from "@/types/task";
 
 const PRIORITY_WEIGHT: Record<TaskPriority, number> = {
@@ -52,20 +48,35 @@ function sortTasks(tasks: Task[], sortBy: TaskSortOption): Task[] {
 }
 
 export default function TaskManager() {
-  const tasks = useSyncExternalStore(
-    subscribeToTasks,
-    getTasksSnapshot,
-    getServerTasksSnapshot,
-  );
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    setTasks(getTasksSnapshot());
+    setIsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (isLoaded) {
+      saveTasks(tasks);
+    }
+  }, [tasks, isLoaded]);
   const [filter, setFilter] = useState<TaskFilterStatus>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<TaskSortOption>("newest");
 
   const totalCount = tasks.length;
   const completedCount = tasks.filter(
-    (task) => task.status === "Completed",
+    (task) => task.status === "completed",
   ).length;
-  const pendingCount = tasks.filter((task) => task.status === "Pending").length;
+
+  const pendingCount = tasks.filter(
+    (task) => task.status === "pending",
+  ).length;
+
+  const inProgressCount = tasks.filter(
+    (task) => task.status === "in-progress",
+  ).length;
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const visibleTasks = sortTasks(
@@ -87,28 +98,21 @@ export default function TaskManager() {
       title: formData.title,
       description: formData.description,
       priority: formData.priority,
-      status: "Pending",
+      status: "pending",
       dueDate: formData.dueDate,
     };
 
-    updateStoredTasks((prevTasks) => [newTask, ...prevTasks]);
+    setTasks((prevTasks) => [newTask, ...prevTasks]);
   }
-
-  function handleToggleStatus(id: string) {
-    updateStoredTasks((prevTasks) =>
+  function handleStatusChange(id: string, status: TaskStatus) {
+    setTasks((prevTasks) =>
       prevTasks.map((task) =>
-        task.id === id
-          ? {
-              ...task,
-              status: task.status === "Pending" ? "Completed" : "Pending",
-            }
-          : task,
+        task.id === id ? { ...task, status } : task,
       ),
     );
   }
-
   function handleUpdateTask(id: string, updates: TaskFormData) {
-    updateStoredTasks((prevTasks) =>
+    setTasks((prevTasks) =>
       prevTasks.map((task) =>
         task.id === id ? { ...task, ...updates } : task,
       ),
@@ -116,7 +120,7 @@ export default function TaskManager() {
   }
 
   function handleDeleteTask(id: string) {
-    updateStoredTasks((prevTasks) =>
+    setTasks((prevTasks) =>
       prevTasks.filter((task) => task.id !== id),
     );
   }
@@ -127,6 +131,7 @@ export default function TaskManager() {
         total={totalCount}
         completed={completedCount}
         pending={pendingCount}
+        inProgress={inProgressCount}
       />
       <TaskForm onAddTask={handleAddTask} />
       <TaskFilter
@@ -134,8 +139,9 @@ export default function TaskManager() {
         onFilterChange={setFilter}
         counts={{
           All: totalCount,
-          Pending: pendingCount,
-          Completed: completedCount,
+          pending: pendingCount,
+          "in-progress": inProgressCount,
+          completed: completedCount,
         }}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -146,7 +152,7 @@ export default function TaskManager() {
         tasks={visibleTasks}
         activeFilter={filter}
         searchQuery={searchQuery}
-        onToggleStatus={handleToggleStatus}
+        onStatusChange={handleStatusChange}
         onUpdateTask={handleUpdateTask}
         onDeleteTask={handleDeleteTask}
       />

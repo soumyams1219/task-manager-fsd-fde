@@ -1,6 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import {
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import { validateTaskTitle } from "@/lib/task-validation";
 import type { TaskFormData, TaskPriority } from "@/types/task";
 
@@ -77,15 +81,16 @@ export default function TaskForm({ onAddTask }: TaskFormProps) {
             id="task-title"
             type="text"
             value={title}
-            onChange={(e) => handleTitleChange(e.target.value)}
+            onChange={(event: ChangeEvent<HTMLInputElement>) =>
+              handleTitleChange(event.target.value)
+            }
             placeholder="e.g., Prepare sprint review notes"
             aria-invalid={Boolean(error)}
             aria-describedby={error ? "task-title-error" : undefined}
-            className={`w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:ring-2 focus:outline-none dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 ${
-              error
+            className={`w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:ring-2 focus:outline-none dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 ${error
                 ? "border-red-500 focus:border-red-500 focus:ring-red-500/20 dark:border-red-600"
                 : "border-slate-300 hover:border-slate-400 focus:border-blue-600 focus:ring-blue-600/20 dark:border-zinc-700 dark:hover:border-zinc-600"
-            }`}
+              }`}
           />
           {error && (
             <p
@@ -112,7 +117,9 @@ export default function TaskForm({ onAddTask }: TaskFormProps) {
             id="task-description"
             rows={2}
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
+              setDescription(event.target.value)
+            }
             placeholder="Add context or acceptance details..."
             className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors placeholder:text-slate-400 hover:border-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:hover:border-zinc-600"
           />
@@ -129,7 +136,9 @@ export default function TaskForm({ onAddTask }: TaskFormProps) {
             <select
               id="task-priority"
               value={priority}
-              onChange={(e) => setPriority(e.target.value as TaskPriority)}
+              onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+                setPriority(event.target.value as TaskPriority)
+              }
               className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-600"
             >
               <option value="Low">Low</option>
@@ -152,7 +161,9 @@ export default function TaskForm({ onAddTask }: TaskFormProps) {
               id="task-due-date"
               type="date"
               value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
+              onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                setDueDate(event.target.value)
+              }
               className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-600"
             />
           </div>

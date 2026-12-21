@@ -1,6 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import {
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import { validateTaskTitle } from "@/lib/task-validation";
 import type {
   Task,
@@ -11,7 +15,7 @@ import type {
 
 interface TaskCardProps {
   task: Task;
-  onToggleStatus: (id: string) => void;
+  onStatusChange: (id: string, status: TaskStatus) => void;
   onUpdateTask: (id: string, updates: TaskFormData) => void;
   onDeleteTask: (id: string) => void;
 }
@@ -41,10 +45,12 @@ const PRIORITY_STYLES: Record<
 };
 
 const STATUS_STYLES: Record<TaskStatus, string> = {
-  Pending:
-    "bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-zinc-800 dark:text-zinc-200 dark:ring-zinc-600/40",
-  Completed:
-    "bg-blue-50 text-blue-700 ring-blue-600/20 dark:bg-blue-950/60 dark:text-blue-300 dark:ring-blue-500/30",
+  pending:
+    "bg-amber-50 text-amber-700 ring-amber-500/20 dark:bg-amber-950/60 dark:text-amber-300",
+  "in-progress":
+    "bg-blue-50 text-blue-700 ring-blue-500/20 dark:bg-blue-950/60 dark:text-blue-300",
+  completed:
+    "bg-green-50 text-green-700 ring-green-500/20 dark:bg-green-950/60 dark:text-green-300",
 };
 
 function formatDueDate(dueDate: string): string {
@@ -61,7 +67,7 @@ function formatDueDate(dueDate: string): string {
 
 export default function TaskCard({
   task,
-  onToggleStatus,
+  onStatusChange,
   onUpdateTask,
   onDeleteTask,
 }: TaskCardProps) {
@@ -73,7 +79,7 @@ export default function TaskCard({
   const [editDueDate, setEditDueDate] = useState(task.dueDate);
   const [editError, setEditError] = useState("");
 
-  const isCompleted = task.status === "Completed";
+  const isCompleted = task.status === "completed";
   const priorityStyle = PRIORITY_STYLES[task.priority];
 
   function handleStartEdit() {
@@ -131,8 +137,8 @@ export default function TaskCard({
               id={`edit-title-${task.id}`}
               type="text"
               value={editTitle}
-              onChange={(e) => {
-                setEditTitle(e.target.value);
+              onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                setEditTitle(event.target.value);
                 if (editError) setEditError("");
               }}
               aria-invalid={Boolean(editError)}
@@ -161,7 +167,9 @@ export default function TaskCard({
               id={`edit-description-${task.id}`}
               rows={2}
               value={editDescription}
-              onChange={(e) => setEditDescription(e.target.value)}
+              onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
+                setEditDescription(event.target.value)
+              }
               className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 transition-colors focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
             />
           </div>
@@ -177,8 +185,8 @@ export default function TaskCard({
               <select
                 id={`edit-priority-${task.id}`}
                 value={editPriority}
-                onChange={(e) =>
-                  setEditPriority(e.target.value as TaskPriority)
+                onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+                  setEditPriority(event.target.value as TaskPriority)
                 }
                 className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 transition-colors focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               >
@@ -199,7 +207,9 @@ export default function TaskCard({
                 id={`edit-due-date-${task.id}`}
                 type="date"
                 value={editDueDate}
-                onChange={(e) => setEditDueDate(e.target.value)}
+                onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                  setEditDueDate(event.target.value)
+                }
                 className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 transition-colors focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
             </div>
@@ -227,34 +237,35 @@ export default function TaskCard({
 
   return (
     <article
-      className={`flex flex-col justify-between gap-4 rounded-xl border p-5 shadow-xs transition-shadow sm:flex-row sm:items-start sm:p-6 ${
-        isCompleted
-          ? "border-slate-200 bg-slate-50 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/80"
-          : "border-slate-200 bg-white hover:border-y-slate-300 hover:border-r-slate-300 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-y-zinc-700 dark:hover:border-r-zinc-700"
-      } border-l-4 ${priorityStyle.borderAccent}`}
+      className={`flex flex-col justify-between gap-4 rounded-xl border p-5 shadow-xs transition-shadow sm:flex-row sm:items-start sm:p-6 ${isCompleted
+        ? "border-slate-200 bg-slate-50 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/80"
+        : "border-slate-200 bg-white hover:border-y-slate-300 hover:border-r-slate-300 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-y-zinc-700 dark:hover:border-r-zinc-700"
+        } border-l-4 ${priorityStyle.borderAccent}`}
     >
       <div className="flex items-start gap-3.5">
-        <input
-          id={`toggle-${task.id}`}
-          type="checkbox"
-          checked={isCompleted}
-          onChange={() => onToggleStatus(task.id)}
-          aria-label={`Mark "${task.title}" as ${isCompleted ? "Pending" : "Completed"}`}
-          className="mt-1 h-4.5 w-4.5 shrink-0 cursor-pointer rounded border-slate-300 text-blue-600 accent-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:border-zinc-600 dark:bg-zinc-950 dark:focus-visible:ring-offset-zinc-900"
-        />
+        <select
+          aria-label={`Status for ${task.title}`}
+          value={task.status}
+          onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+            onStatusChange(task.id, event.target.value as TaskStatus)
+          }
+          className="mt-1 shrink-0 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-medium text-slate-700 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+        >
+          <option value="pending">Pending</option>
+          <option value="in-progress">In Progress</option>
+          <option value="completed">Completed</option>
+        </select>
 
         <div className="flex min-w-0 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <label
-              htmlFor={`toggle-${task.id}`}
-              className={`cursor-pointer text-base font-semibold tracking-tight break-words ${
-                isCompleted
-                  ? "text-slate-600 line-through decoration-slate-400 dark:text-zinc-300 dark:decoration-zinc-500"
-                  : "text-slate-900 dark:text-zinc-100"
-              }`}
+            <h3
+              className={`text-base font-semibold tracking-tight break-words ${isCompleted
+                ? "text-slate-600 line-through decoration-slate-400 dark:text-zinc-300 dark:decoration-zinc-500"
+                : "text-slate-900 dark:text-zinc-100"
+                }`}
             >
               {task.title}
-            </label>
+            </h3>
 
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${priorityStyle.badge}`}
@@ -269,17 +280,18 @@ export default function TaskCard({
             <span
               className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${STATUS_STYLES[task.status]}`}
             >
-              {task.status}
+              {task.status === "in-progress"
+                ? "In Progress"
+                : task.status.charAt(0).toUpperCase() + task.status.slice(1)}
             </span>
           </div>
 
           {task.description && (
             <p
-              className={`text-sm leading-relaxed break-words ${
-                isCompleted
-                  ? "text-slate-600 dark:text-zinc-300"
-                  : "text-slate-600 dark:text-zinc-400"
-              }`}
+              className={`text-sm leading-relaxed break-words ${isCompleted
+                ? "text-slate-600 dark:text-zinc-300"
+                : "text-slate-600 dark:text-zinc-400"
+                }`}
             >
               {task.description}
             </p>
@@ -335,13 +347,7 @@ export default function TaskCard({
         </div>
       ) : (
         <div className="grid shrink-0 grid-cols-3 gap-2 border-t border-slate-100 pt-3 dark:border-zinc-800 sm:flex sm:items-center sm:border-t-0 sm:pt-0">
-          <button
-            type="button"
-            onClick={() => onToggleStatus(task.id)}
-            className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-center text-xs font-medium text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 dark:focus-visible:ring-offset-zinc-900"
-          >
-            {isCompleted ? "Pending" : "Complete"}
-          </button>
+
           <button
             type="button"
             onClick={handleStartEdit}

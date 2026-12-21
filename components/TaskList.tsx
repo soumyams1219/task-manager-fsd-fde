@@ -1,13 +1,18 @@
 "use client";
 
 import TaskCard from "@/components/TaskCard";
-import type { Task, TaskFilterStatus, TaskFormData } from "@/types/task";
+import type {
+  Task,
+  TaskFilterStatus,
+  TaskFormData,
+  TaskStatus,
+} from "@/types/task";
 
 interface TaskListProps {
   tasks: Task[];
   activeFilter: TaskFilterStatus;
   searchQuery: string;
-  onToggleStatus: (id: string) => void;
+  onStatusChange: (id: string, status: TaskStatus) => void;
   onUpdateTask: (id: string, updates: TaskFormData) => void;
   onDeleteTask: (id: string) => void;
 }
@@ -21,15 +26,17 @@ const EMPTY_STATES: Record<
     description:
       "Add your first task using the form above to start tracking daily activities.",
   },
-  Pending: {
+  pending: {
     heading: "No pending tasks",
-    description:
-      "Everything on your list is completed, or create a new task above.",
+    description: "There are no pending tasks at the moment.",
   },
-  Completed: {
+  "in-progress": {
+    heading: "No tasks in progress",
+    description: "Tasks you start working on will appear here.",
+  },
+  completed: {
     heading: "No completed tasks yet",
-    description:
-      "Mark any pending task as complete to review your finished work here.",
+    description: "Completed tasks will appear here.",
   },
 };
 
@@ -37,7 +44,7 @@ export default function TaskList({
   tasks,
   activeFilter,
   searchQuery,
-  onToggleStatus,
+  onStatusChange,
   onUpdateTask,
   onDeleteTask,
 }: TaskListProps) {
@@ -45,9 +52,9 @@ export default function TaskList({
     const trimmedSearch = searchQuery.trim();
     const emptyState = trimmedSearch
       ? {
-          heading: "No matching tasks found",
-          description: `No tasks matched "${trimmedSearch}" under the ${activeFilter} filter.`,
-        }
+        heading: "No matching tasks found",
+        description: `No tasks matched "${trimmedSearch}" under the ${activeFilter} filter.`,
+      }
       : EMPTY_STATES[activeFilter];
 
     return (
@@ -84,7 +91,11 @@ export default function TaskList({
     <section aria-label="Task list" className="flex flex-col gap-3">
       <div className="flex items-center justify-between px-1">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-400">
-          {activeFilter === "All" ? "All Tasks" : `${activeFilter} Tasks`}
+          {activeFilter === "All"
+            ? "All Tasks"
+            : `${activeFilter === "in-progress"
+              ? "In Progress"
+              : activeFilter.charAt(0).toUpperCase() + activeFilter.slice(1)} Tasks`}
         </h2>
         <span className="rounded-full bg-slate-200/80 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-slate-700 dark:bg-zinc-800 dark:text-zinc-300">
           {tasks.length} {tasks.length === 1 ? "task" : "tasks"}
@@ -96,7 +107,7 @@ export default function TaskList({
           <li key={task.id}>
             <TaskCard
               task={task}
-              onToggleStatus={onToggleStatus}
+              onStatusChange={onStatusChange}
               onUpdateTask={onUpdateTask}
               onDeleteTask={onDeleteTask}
             />

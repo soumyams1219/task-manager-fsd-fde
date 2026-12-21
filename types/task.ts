@@ -1,6 +1,9 @@
 export type TaskPriority = "Low" | "Medium" | "High";
 
-export type TaskStatus = "Pending" | "Completed";
+export type TaskStatus =
+  | "pending"
+  | "in-progress"
+  | "completed";
 
 export type TaskFilterStatus = "All" | TaskStatus;
 
