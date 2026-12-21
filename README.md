@@ -277,19 +277,12 @@ The application was checked for TypeScript compilation, production build and fun
 
 ## Screenshots and Demo
 
-Add your application screenshots to a `screenshots/` folder and update the links below.
 
-```text
-screenshots/
-├── dashboard.png
-├── task-status.png
-└── mobile-view.png
-```
 
-- **Dashboard:** `screenshots/dashboard.png`
-- **Task Status:** `screenshots/task-status.png`
-- **Mobile View:** `screenshots/mobile-view.png`
-- **Live Demo:** Add your Vercel deployment URL.
+- **Dashboard:** `screenshots/desktop-dashboard.png`
+- **Task Status:** `screenshots/task-cards.png`
+- **Mobile View:** `screenshots/mobile-dashboard.png`
+- **Live Demo:** https://smart-task-manager-two-sigma.vercel.app/
 - **GitHub Repository:** https://github.com/soumyams1219/task-manager-fsd-fde
 
 ## Learning Outcomes
